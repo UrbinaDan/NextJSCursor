@@ -240,3 +240,4 @@ a { text-decoration:none; }
 .contact-orbit { border-color:#8d98ff16; box-shadow:0 0 0 90px #8d98ff05,0 0 0 180px #8d98ff03; }
 @media (max-width:360px) { .project-toolbar {align-items:flex-start;flex-direction:column;}.hero h1 {font-size:2.7rem;}.brand-name {font-size:.75rem;}.motion-toggle span {display:none;} }
 @media (forced-colors:active) { .hero h1 em {-webkit-text-fill-color:currentColor;background:none;} }
+@media (max-width:600px) { .label-engineering { bottom:145px; } }
