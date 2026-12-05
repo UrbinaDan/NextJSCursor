@@ -300,7 +300,7 @@ export default function GraphicDesign() {
       To imitate the original, I cropped the image closer to the face, removed visual
       distractions, and improved the image quality so it looked cleaner and more
       intentional. I also focused on making the portrait feel simple and fun,
-      similar to the original photograph. I wanted to capture the same sense of spontaneity and personality while
+      similar to the original photograph. I wanted to capture the same sense of spontaneity and personality.
     </p>
 
     <p className="leading-relaxed">

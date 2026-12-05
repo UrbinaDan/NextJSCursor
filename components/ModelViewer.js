@@ -44,7 +44,7 @@ const controlStyle = {
   padding: '8px 14px',
   minHeight: 44,
   color: '#e8eeef',
-  background: '#142125',
+  background: 'var(--panel, #0e162b)',
   fontSize: 14,
   cursor: 'pointer',
 };
@@ -74,9 +74,9 @@ export default function ModelViewer({
   const fallback = (
     <div role="status" style={{ display: 'grid', placeContent: 'center', height: '100%', padding: 24, textAlign: 'center', gap: 12 }}>
       <p style={{ color: '#e8eeef' }}>The 3D preview could not load on this device.</p>
-      <p style={{ color: '#a8b7bc', fontSize: 14 }}>You can still explore the project details below.</p>
+      <p style={{ color: '#a8b7bc', fontSize: 14 }}>You can still explore the project details above.</p>
       <button type="button" style={controlStyle} onClick={retry}>Try preview again</button>
-      <a href={path} download style={{ color: '#b5f3ba', fontSize: 14 }}>Download the 3D model</a>
+      <a href={path} download style={{ color: 'var(--accent, #8db8ff)', fontSize: 14 }}>Download the 3D model</a>
     </div>
   );
 
