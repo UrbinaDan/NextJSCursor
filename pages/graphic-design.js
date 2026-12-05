@@ -5,10 +5,26 @@ export default function GraphicDesign() {
     <>
       <Head>
         <title>Graphic Design | Daniel Urbina</title>
+        <meta
+          name="description"
+          content="Graphic design, photography, writing, audio, and video projects by Daniel Urbina, with reflections on the creative process."
+        />
+        <link
+          rel="canonical"
+          href="https://urbinadan.github.io/NextJSCursor/graphic-design.html"
+        />
       </Head>
 
       <main className="min-h-screen bg-[#f7f1e8] text-[#1f2f1f] px-6 py-12">
         <div className="max-w-5xl mx-auto">
+          <nav aria-label="Portfolio" className="mb-10">
+            <a
+              href="/NextJSCursor/"
+              className="inline-flex min-h-11 items-center rounded-full border border-[#1f2f1f]/30 px-5 py-2 font-semibold transition hover:bg-[#1f2f1f] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#146341]"
+            >
+              Back to portfolio
+            </a>
+          </nav>
           <header className="mb-10 text-center">
             <p className="uppercase tracking-[0.3em] text-sm text-[#8a6f3d]">
               Portfolio
@@ -28,8 +44,7 @@ export default function GraphicDesign() {
 
             <div className="grid md:grid-cols-2 gap-8 items-start">
               <div>
-                <img
-                  src="/NextJSCursor/graphic-design/heritage-stamp.png"
+                <img loading="lazy" decoding="async" src="/NextJSCursor/graphic-design/heritage-stamp.png"
                   alt="Heritage postage stamp design honoring Sara Sierra de Fonseca"
                   className="rounded-xl shadow-md w-full"
                 />
@@ -76,8 +91,7 @@ export default function GraphicDesign() {
 
   <div className="grid md:grid-cols-2 gap-8 items-start">
     <div>
-      <img
-        src="/NextJSCursor/graphic-design/personal-brand-sticker.jpg"
+      <img loading="lazy" decoding="async" src="/NextJSCursor/graphic-design/personal-brand-sticker.jpg"
         alt="Personal brand sticker featuring hand-drawn letter D logo"
         className="rounded-xl shadow-md w-full max-w-md mx-auto bg-white p-4"
       />
@@ -152,8 +166,7 @@ export default function GraphicDesign() {
 
   <div className="grid md:grid-cols-2 gap-8 items-start">
     <div>
-      <img
-        src="/NextJSCursor/graphic-design/vr-writing-cover.jpg"
+      <img loading="lazy" decoding="async" src="/NextJSCursor/graphic-design/vr-writing-cover.jpg"
         alt="Virtual reality and neuroscience themed article cover"
         className="rounded-xl shadow-md w-full"
       />
@@ -235,8 +248,7 @@ export default function GraphicDesign() {
         Original Famous Photo
       </h3>
 
-      <img
-        src="/NextJSCursor/graphic-design/TonguAlberfamous.png"
+      <img loading="lazy" decoding="async" src="/NextJSCursor/graphic-design/TonguAlberfamous.png"
         alt="Original famous black and white tongue-out portrait"
         className="rounded-xl shadow-md w-full mb-3"
       />
@@ -251,8 +263,7 @@ export default function GraphicDesign() {
         My Recreated Photo
       </h3>
 
-      <img
-        src="/NextJSCursor/graphic-design/SofiSacandoola lengua.png"
+      <img loading="lazy" decoding="async" src="/NextJSCursor/graphic-design/SofiSacandoola lengua.png"
         alt="Recreated tongue-out portrait inspired by a famous photograph"
         className="rounded-xl shadow-md w-full mb-3"
       />
@@ -311,8 +322,7 @@ export default function GraphicDesign() {
 
   <div className="grid md:grid-cols-2 gap-8 items-start">
     <div>
-      <img
-        src="/NextJSCursor/graphic-design/Rooted in Colombia.png"
+      <img loading="lazy" decoding="async" src="/NextJSCursor/graphic-design/Rooted in Colombia.png"
         alt="Rooted in Colombia overlay text poster using an original family photograph"
         className="rounded-xl shadow-md w-full"
       />
@@ -418,7 +428,7 @@ export default function GraphicDesign() {
           <p className="mb-2 text-sm text-[#4b4b3f]">
             A self-produced sound effect of a fork mixing egg in a bowl before frying.
           </p>
-          <audio controls className="w-full">
+          <audio controls preload="none" className="w-full">
             <source
               src="/NextJSCursor/audio-production/Daniel_EggMixing.mp3"
               type="audio/mpeg"
@@ -434,7 +444,7 @@ export default function GraphicDesign() {
           <p className="mb-2 text-sm text-[#4b4b3f]">
             A self-produced sound effect of a plastic bottle being squeezed and crushed.
           </p>
-          <audio controls className="w-full">
+          <audio controls preload="none" className="w-full">
             <source
               src="/NextJSCursor/audio-production/Daniel_PlasticBottle.mp3"
               type="audio/mpeg"
@@ -450,7 +460,7 @@ export default function GraphicDesign() {
           <p className="mb-2 text-sm text-[#4b4b3f]">
             A self-produced sound effect of metal keys shaking by hand.
           </p>
-          <audio controls className="w-full">
+          <audio controls preload="none" className="w-full">
             <source
               src="/NextJSCursor/audio-production/Daniel_Keys.mp3"
               type="audio/mpeg"
@@ -494,7 +504,7 @@ export default function GraphicDesign() {
           room sound.
         </p>
 
-        <audio controls className="w-full">
+        <audio controls preload="none" className="w-full">
           <source
             src="/NextJSCursor/audio-production/Daniel_AI_EggMixing.mp3"
             type="audio/mpeg"
@@ -546,7 +556,7 @@ export default function GraphicDesign() {
         understand.
       </p>
 
-      <audio controls className="w-full">
+      <audio controls preload="none" className="w-full">
         <source
           src="/NextJSCursor/audio-production/Daniel_Audiobook_Recording.mp3"
           type="audio/mpeg"
@@ -604,8 +614,7 @@ export default function GraphicDesign() {
         Paper Theater Kit Review
       </h3>
       <div className="aspect-video w-full rounded-xl overflow-hidden shadow-md">
-        <iframe
-          className="w-full h-full"
+        <iframe loading="lazy" className="w-full h-full"
           src="https://www.youtube.com/embed/rYwLun5dbUM"
           title="Paper Theater Kit UGC Product Video"
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"

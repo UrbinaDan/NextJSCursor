@@ -1,665 +1,133 @@
-// Portfolio website for Daniel Urbina, showcasing AI development, software engineering, and mechanical engineering projects and experience. Built with Next.js and Tailwind CSS for a modern, responsive design.
 import Head from 'next/head';
-import { motion } from 'framer-motion';
-import { useEffect, useState } from 'react';
-import ModelViewer from '../components/ModelViewer';
+import dynamic from 'next/dynamic';
+import { useEffect, useRef, useState } from 'react';
+import { FiGithub, FiLinkedin, FiMail, FiMenu, FiX, FiPlus, FiMinus, FiBox, FiCpu, FiCode, FiLayers, FiPause, FiPlay, FiCheck, FiCopy } from 'react-icons/fi';
+import { caseStudies } from '../data/portfolio';
 
-const projects = [
-  {
-    title: 'AI Scene Understanding Pipeline',
-    description:
-      'Computer vision pipeline for segmentation, depth estimation, and layered scene reconstruction for PaperTheater AI.',
-    tags: ['Computer Vision', 'Python', 'AI'],
-  },
-  {
-    title: 'AI Assistant System',
-    description:
-      'Real-time AI assistant built with FastAPI, WebSockets, LLM responses, and retrieval-based context handling.',
-    tags: ['FastAPI', 'LLM', 'RAG'],
-  },
-  {
-    title: 'Canvas QA Automation Tool',
-    description:
-      'AI-assisted system for analyzing and improving course content quality using APIs and automated validation.',
-    tags: ['Automation', 'APIs', 'EdTech'],
-  },
-  {
-    title: 'AI-Powered Stock Analysis Tool',
-    description:
-      'Backend system using Python and FastAPI to automate financial data extraction and analysis.',
-    tags: ['Python', 'FastAPI', 'Finance'],
-  },
-  {
-    title: 'Autonomous Feeding Robot',
-    description:
-      'Mechanical engineering project designing an automated mobile robot with lift and controlled distribution systems.',
-    tags: ['Robotics', 'CAD', 'Engineering'],
-  },
+const ModelViewer = dynamic(() => import('../components/ModelViewer'), { ssr: false, loading: () => <p className="model-loading">Preparing 3D viewer…</p> });
+const base = '/NextJSCursor';
+const email = 'dfurbinasierra@gmail.com';
+const categories = ['All work', 'AI & software', 'Robotics'];
+const projectTypes = ['Computer vision / Physical design', 'Artificial intelligence / Backend', 'Automation / Education', 'Data engineering / Finance', 'Robotics / Mechanical design'];
+const experience = [
+  { date: 'Apr 2024 — Present', role: 'Instructional Design Assistant', company: 'Ensign College', place: 'Salt Lake City, Utah', text: 'Developed and maintained learning tools with JavaScript, HTML, and CSS. Debugged production code and improved reliability across 100+ deployed components.' },
+  { date: 'Aug 2023 — Apr 2024', role: 'Math Instructional Design Assistant', company: 'Brigham Young University', place: 'Provo, Utah', text: 'Built web-based applications and reusable Python modules to improve scalability and reduce development time.' },
+  { date: 'Sept 2022 — Dec 2022', role: 'Python Developer', company: 'Asfaltics', place: 'Bogotá, Colombia', text: 'Built a Python GUI integrating OAK-D cameras and GPS for AI-driven road inspection. Developed data pipelines and resolved multithreading issues for synchronized camera inputs.' },
+];
+const skillGroups = [
+  { icon: FiCpu, name: 'Intelligent systems', text: 'From context to useful responses.', skills: ['Python', 'LangChain', 'OpenAI API', 'RAG', 'Computer vision'] },
+  { icon: FiCode, name: 'Software that connects', text: 'Interfaces, APIs, and the systems between.', skills: ['JavaScript', 'React', 'Next.js', 'FastAPI', 'Flask', 'SQL', 'MongoDB'] },
+  { icon: FiBox, name: 'Built to work', text: 'Engineering across digital and physical.', skills: ['Docker', 'AWS', 'GitHub Actions', 'Git', 'Postman', 'Fusion 360', 'Inventor', 'AutoCAD'] },
 ];
 
-const caseStudies = [
-  {
-    title: 'Paper Theater AI',
-    subtitle: 'AI Scene Understanding Pipeline',
-    modelPath: '/NextJSCursor/models/RenderAnimationTest_1.glb',
-    modelScale: 2,
-    modelPosition: [0, 0, 0],
-    summary:
-      'A computer vision pipeline that transforms flat images into structured layered scenes for physical paper theater design.',
-    metrics: ['Computer Vision', 'Depth Estimation', 'Physical Output'],
-    problem:
-      'A single image does not naturally contain clean physical layers. To create paper theater designs, the system needs to understand objects, depth, foreground, background, and scene structure.',
-    solution:
-      'I built a pipeline that combines segmentation, depth estimation, and layered scene reconstruction. The goal was to separate image elements into structured layers that could be used for physical design and fabrication planning.',
-    technologies: ['Python', 'Computer Vision', 'Segmentation', 'Depth Estimation', 'AI Models'],
-    result:
-      'The system generated structured scene representations that support physical modeling and paper theater production.',
-  },
-  {
-    title: 'AI Assistant System',
-    subtitle: 'Real-Time LLM Assistant',
-    summary:
-      'A real-time assistant system using FastAPI, WebSockets, LLM responses, and retrieval-based context handling.',
-    metrics: ['FastAPI', 'WebSockets', 'RAG'],
-    problem:
-      'Many AI assistants respond to prompts but do not keep useful context across different workflows like notes, tasks, and conversations.',
-    solution:
-      'I built a backend system with FastAPI and WebSockets for real-time communication, then added LLM-based response generation and retrieval-based context handling.',
-    technologies: ['Python', 'FastAPI', 'WebSockets', 'LangChain', 'OpenAI API', 'RAG'],
-    result:
-      'The system became a foundation for a multi-mode assistant that can support conversation, notes, and task-based workflows.',
-  },
-  {
-    title: 'Canvas QA Automation Tool',
-    subtitle: 'AI-Assisted Course Quality Review',
-    summary:
-      'An automation tool for analyzing course content quality using APIs, rules, and AI-generated feedback.',
-    metrics: ['Automation', 'APIs', 'EdTech'],
-    problem:
-      'Manual course quality review can be repetitive and inconsistent, especially when checking many pages, assignments, and instructional components.',
-    solution:
-      'I built an API-driven validation system that checks course content against quality rules and generates feedback for improvement.',
-    technologies: ['Python', 'APIs', 'Automation', 'LLM Feedback', 'Rule-Based Validation'],
-    result:
-      'The tool reduced repetitive review work and created a more consistent way to identify course quality issues.',
-  },
-  {
-    title: 'AI-Powered Stock Analysis Tool',
-    subtitle: 'Financial Data Automation System',
-    summary:
-      'A backend system that automates financial data extraction and analysis using Python and FastAPI.',
-    metrics: ['Python', 'FastAPI', 'Finance'],
-    problem:
-      'Stock evaluation requires gathering data from multiple sources, calculating financial metrics, and organizing information for decision-making.',
-    solution:
-      'I built a backend workflow that integrates financial data sources, extracts key metrics, and structures the data for analysis.',
-    technologies: ['Python', 'FastAPI', 'Yahoo Finance', 'Morningstar', 'APIs', 'Financial Analysis'],
-    result:
-      'The system helped automate repetitive financial research steps and made stock analysis more structured and scalable.',
-  },
-  {
-    title: 'Autonomous Feeding Robot',
-    subtitle: 'Mechanical Engineering System Design',
-    modelPath: '/NextJSCursor/models/EnsambleGeneral.glb',
-    modelScale: 0.003,
-    modelPosition: [0, -1.5, 0],
-    modelRotation: [0, Math.PI / 2, 0],
-    showModelDebug: true,
-    summary:
-      'A mobile robotic feeding system designed for automated livestock feeding across multiple locations.',
-    metrics: ['Robotics', 'CAD Design', 'Automation'],
-    problem:
-      'Manual livestock feeding is repetitive, time-consuming, and difficult to optimize when feeding happens across multiple locations.',
-    solution:
-      'I designed a mobile robot with a mobility system, vertical lift mechanism, route-based operation, and controlled food distribution.',
-    technologies: ['Fusion 360', 'Inventor', 'AutoCAD', 'Mechanical Design', 'Robotics', 'Automation'],
-    result:
-      'The project produced a complete engineering concept combining mobility, mechanical lifting, and controlled distribution.',
-  },
-];
-
-const skills = [
-  'Python',
-  'JavaScript',
-  'React',
-  'Next.js',
-  'FastAPI',
-  'Flask',
-  'MongoDB',
-  'SQL',
-  'AWS',
-  'Docker',
-  'GitHub Actions',
-  'LangChain',
-  'OpenAI API',
-  'RAG',
-  'Git',
-  'Postman',
-];
-
-function ScrambleText({
-  japanese,
-  english,
-  speed = 40,
-  delay = 300,
-}) {
-  const chars =
-    'アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワン';
-
-  // ✅ SSR-safe initial value (same on server + client)
-  const [output, setOutput] = useState(japanese);
-  const [mounted, setMounted] = useState(false);
-
+function Reveal({ children, className = '', ...props }) {
+  const ref = useRef(null);
   useEffect(() => {
-    setMounted(true);
+    const element = ref.current;
+    if (!element || !('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (element.getBoundingClientRect().top > window.innerHeight) element.classList.add('reveal-pending');
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) { element.classList.remove('reveal-pending'); observer.disconnect(); }
+    }, { threshold: 0.08 });
+    observer.observe(element);
+    return () => observer.disconnect();
   }, []);
-
-  useEffect(() => {
-    if (!mounted) return;
-
-    let frame = 0;
-    let timeout;
-
-    const animate = () => {
-      let result = '';
-
-      for (let i = 0; i < english.length; i++) {
-        if (i < frame) {
-          result += english[i];
-        } else {
-          result += chars[Math.floor(Math.random() * chars.length)];
-        }
-      }
-
-      setOutput(result);
-
-      if (frame <= english.length) {
-        frame++;
-        timeout = setTimeout(animate, speed);
-      }
-    };
-
-    const start = setTimeout(() => {
-      animate();
-    }, delay);
-
-    return () => {
-      clearTimeout(timeout);
-      clearTimeout(start);
-    };
-  }, [mounted, english, speed, delay]);
-
-  return <span>{output}</span>;
+  return <div ref={ref} className={`reveal ${className}`} {...props}>{children}</div>;
 }
 
-const fadeUp = {
-  hidden: { opacity: 0, y: 40 },
-  show: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.6, ease: 'easeOut' },
-  },
-};
+function ProjectVisual({ index }) {
+  if (index === 0) return <div className="project-visual scene-visual" aria-hidden="true">
+    <span className="visual-label">IMAGE → DEPTH → DIMENSION</span>
+    <div className="paper-scene"><div className="scene-layer layer-back"><span className="scene-sun" /></div><div className="scene-layer layer-middle" /><div className="scene-layer layer-front" /><div className="scene-outline" /></div>
+    <span className="visual-caption">A new perspective on every layer.</span>
+  </div>;
+  if (index === 1) return <div className="project-visual assistant-visual" aria-hidden="true"><span className="visual-label">CONTEXT-AWARE ARCHITECTURE</span><div className="assistant-orbit"><span className="orbit-node node-a">Context</span><span className="orbit-node node-b">Retrieve</span><span className="orbit-node node-c">Respond</span><div className="core-icon"><FiCpu /></div><div className="orbit-track" /></div><div className="signal-bars">{Array.from({length: 25}, (_, i) => <i key={i} style={{'--i':i, '--height':`${14 + ((i * 17) % 35)}px`}} />)}</div></div>;
+  if (index === 2) return <div className="project-visual qa-visual" aria-hidden="true"><span className="visual-label">A MORE THOUGHTFUL REVIEW LOOP</span><div className="qa-sheet"><div className="sheet-header"><FiLayers /><span>Course quality workflow</span></div>{['Collect course content', 'Validate against rules', 'Generate useful feedback'].map((s,i)=><div className="qa-row" key={s}><span className="qa-check" style={{'--i':i}}><FiCheck /></span><span>{s}</span><i /></div>)}</div><span className="visual-caption">Less repetition. More clarity.</span></div>;
+  if (index === 3) return <div className="project-visual data-visual" aria-hidden="true"><span className="visual-label">FROM RAW DATA TO STRUCTURE</span><div className="data-flow"><span>Financial<br/>sources</span><div className="flow-line"/><div className="data-core"><FiCode /></div><div className="flow-line"/><span>Structured<br/>analysis</span></div><div className="data-grid">{[30,54,42,72,58,90,65,82,100,76,94,120].map((height,i)=><i key={i} style={{'--height':`${height}px`,'--i':i}}/>)}</div><span className="diagram-note">Workflow illustration · not market data</span></div>;
+  return <div className="project-visual robot-visual" aria-hidden="true"><span className="visual-label">MECHANICS MEETS AUTOMATION</span><div className="robot-drawing"><div className="robot-hopper"/><div className="robot-lift"/><div className="robot-body"><span>DU / ROBOTICS</span></div><i className="wheel wheel-left"/><i className="wheel wheel-right"/><div className="robot-guide"/></div><span className="visual-caption">Mobility. Lift. Distribution.</span></div>;
+}
 
-const staggerContainer = {
-  hidden: {},
-  show: {
-    transition: {
-      staggerChildren: 0.12,
-    },
-  },
-};
+function ProjectCard({ study, index }) {
+  const [loaded, setLoaded] = useState(false);
+  const previewRef = useRef(null);
+  const detailsRef = useRef(null);
+  const previousLoaded = useRef(false);
+  useEffect(() => {
+    if (loaded) previewRef.current?.focus();
+    else if (previousLoaded.current) detailsRef.current?.querySelector(detailsRef.current.open ? '.model-button' : 'summary')?.focus();
+    previousLoaded.current = loaded;
+  }, [loaded]);
+  return <Reveal className={`project-card project-${index}`}>
+    <ProjectVisual index={index}/>
+    <div className="project-body"><p className="eyebrow">{projectTypes[index]}</p><h3>{study.title}</h3><p className="project-summary">{study.summary}</p><div className="tags">{study.metrics.map(tag=><span key={tag}>{tag}</span>)}</div>
+      <details ref={detailsRef} className="case-details" onToggle={e => { if (!e.currentTarget.open) setLoaded(false); }}>
+        <summary aria-label={`Explore ${study.title}`}><span>Explore the project</span><FiPlus className="detail-plus"/><FiMinus className="detail-minus"/></summary>
+        <div className="case-content">{[['The challenge',study.problem],['My approach',study.solution],['The outcome',study.result]].map(([title,text])=><div className="case-block" key={title}><h4>{title}</h4><p>{text}</p></div>)}<p className="tech-list">{study.technologies.join(' · ')}</p>
+          {study.modelPath && <div className="model-section">{loaded ? <><div ref={previewRef} className="model-frame" tabIndex={-1} aria-label="Interactive 3D preview"><ModelViewer path={study.modelPath} rotation={study.modelRotation}/></div><p className="model-help">Drag to rotate, or use the controls.</p><button type="button" className="text-button" onClick={()=>setLoaded(false)}>Close 3D preview</button></> : <button type="button" className="button button-secondary model-button" onClick={()=>setLoaded(true)}><FiBox/> Load 3D preview <span className="download-size">{index === 4 ? '15.5 MB' : '2.4 MB'}</span></button>}</div>}
+        </div>
+      </details>
+    </div>
+  </Reveal>;
+}
 
 export default function Home() {
-  const [openCase, setOpenCase] = useState(0);
-
-  return (
-    <div className="min-h-screen bg-[#050816] text-white">
-      <div className="pointer-events-none fixed inset-0 -z-10">
-        <div className="absolute left-1/2 top-0 h-96 w-96 -translate-x-1/2 rounded-full bg-blue-500/20 blur-3xl" />
-        <div className="absolute bottom-20 right-10 h-80 w-80 rounded-full bg-purple-500/20 blur-3xl" />
-      </div>
-      <Head>
-        <title>Daniel Urbina | AI Developer Portfolio</title>
-        <meta
-          name="description"
-          content="Portfolio of Daniel Urbina, Software Engineering student, Mechanical Engineer, and AI developer."
-        />
-      </Head>
-
-      <header className="fixed top-0 left-0 right-0 z-50 border-b border-white/10 bg-[#050816]/80 backdrop-blur">
-        <nav className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
-          <a href="#" className="text-lg font-bold">
-            <ScrambleText
-              japanese="ダニエル・ウルビナ"
-              english="Daniel Urbina"
-              speed={40}
-              delay={300}
-            />
-          </a>
-
-          <div className="hidden gap-6 text-sm text-gray-300 md:flex">
-            <a href="#about" className="hover:text-white">About</a>
-            <a href="#experience" className="hover:text-white">Experience</a>
-            <a href="#projects" className="hover:text-white">Projects</a>
-            <a href="#case-studies" className="hover:text-white">Case Studies</a>
-            <a href="#skills" className="hover:text-white">Skills</a>
-            <a href="#contact" className="hover:text-white">Contact</a>
-          </div>
-        </nav>
-      </header>
-
-      <main className="mx-auto max-w-6xl px-6">
-        <motion.section
-          variants={staggerContainer}
-          initial="hidden"
-          animate="show"
-          className="grid min-h-screen items-center gap-12 pt-24 md:grid-cols-[1.2fr_0.8fr]"
-        >
-          <div>
-            <motion.p variants={fadeUp} className="mb-4 text-sm font-semibold uppercase tracking-[0.3em] text-blue-400">
-              <ScrambleText
-                japanese="AIカイハツシャ・ソフトウェアコウガク・キカイコウガク"
-                english="AI Developer • Software Engineering • Mechanical Engineering"
-                speed={10}
-                delay={300}
-              />
-            </motion.p>
-
-            <motion.h1 variants={fadeUp} className="mb-6 text-5xl font-extrabold tracking-tight md:text-7xl"> 
-              I build AI tools, automation systems, and software products.
-            </motion.h1>
-
-            <p className="mb-8 max-w-2xl text-lg leading-8 text-gray-300">
-              I am a Software Engineering student and Mechanical Engineer focused on AI,
-              automation, computer vision, and full-stack development. I build practical
-              systems using Python, JavaScript, FastAPI, APIs, LangChain, and OpenAI.
-            </p>
-
-            <div className="flex flex-wrap gap-4">
-              <a
-                href="#projects"
-                className="rounded-full bg-white px-6 py-3 font-semibold text-black transition hover:bg-gray-200"
-              >
-                View Projects
-              </a>
-              <a
-                href="#contact"
-                className="rounded-full border border-white/20 px-6 py-3 font-semibold text-white transition hover:bg-white hover:text-black"
-              >
-                Contact Me
-              </a>
-            </div>
-          </div>
-
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9, rotate: -3 }}
-            animate={{ opacity: 1, scale: 1, rotate: 0 }}
-            transition={{ duration: 0.8, delay: 0.3 }}
-            whileHover={{ scale: 1.05, rotate: 1 }}
-            className="flex justify-center md:justify-end"
-          >
-            <div className="relative">
-              <div className="absolute -inset-4 rounded-[2rem] bg-blue-500/20 blur-2xl"></div>
-              <img
-                src="/NextJSCursor/profile.png"
-                alt="Daniel Urbina"
-                className="relative h-80 w-80 rounded-[2rem] border border-white/10 object-cover shadow-2xl"
-              />
-            </div>
-          </motion.div>
-
-        </motion.section>
-
-        <motion.section
-          variants={staggerContainer}
-          initial="hidden"
-          whileInView="show"
-          viewport={{ once: true }}
-          className="grid gap-4 pb-24 md:grid-cols-4"
-        >
-          <div className="rounded-2xl border border-white/10 bg-white/5 p-6">
-            <p className="text-3xl font-bold">5+</p>
-            <p className="mt-2 text-sm text-gray-400">AI and software projects</p>
-          </div>
-          <div className="rounded-2xl border border-white/10 bg-white/5 p-6">
-            <p className="text-3xl font-bold">100+</p>
-            <p className="mt-2 text-sm text-gray-400">Deployed learning components improved</p>
-          </div>
-          <div className="rounded-2xl border border-white/10 bg-white/5 p-6">
-            <p className="text-3xl font-bold">AI</p>
-            <p className="mt-2 text-sm text-gray-400">LangChain, OpenAI, RAG, automation</p>
-          </div>
-          <div className="rounded-2xl border border-white/10 bg-white/5 p-6">
-            <p className="text-3xl font-bold">Full Stack</p>
-            <p className="mt-2 text-sm text-gray-400">Next.js, FastAPI, APIs, databases</p>
-          </div>
-        </motion.section>
-
-        <motion.section
-          id="about"
-          className="border-t border-white/10 py-24"
-          initial="hidden"
-          whileInView="show"
-          viewport={{ once: true }}
-          variants={fadeUp}
-        > 
-          <h2 className="mb-6 text-4xl font-bold">About</h2>
-          <p className="max-w-3xl text-lg leading-8 text-gray-300">
-            I combine mechanical engineering problem-solving with software engineering
-            and AI development. My work focuses on building useful technical systems,
-            including AI assistants, automation tools, computer vision pipelines,
-            dashboards, and backend APIs.
-          </p>
-        </motion.section>
-
-        <section id="experience" className="border-t border-white/10 py-24">
-          <h2 className="mb-10 text-4xl font-bold">Experience</h2>
-
-          <div className="space-y-6">
-           <motion.div
-              variants={fadeUp}
-              whileHover={{ y: -6, scale: 1.03 }}
-              className="rounded-2xl border border-white/10 bg-white/5 p-6"
-            >
-              <p className="text-sm text-blue-400">Apr 2024 - Present</p>
-              <h3 className="mt-2 text-2xl font-bold">Instructional Design Assistant</h3>
-              <p className="text-gray-400">Ensign College • Salt Lake City, Utah</p>
-              <p className="mt-4 text-gray-300">
-                Developed and maintained software-driven learning tools using JavaScript,
-                HTML, and CSS. Debugged production code and improved reliability across
-                100+ deployed components.
-              </p>
-            </motion.div><motion.div
-              variants={fadeUp}
-              whileHover={{ y: -6, scale: 1.03 }}
-              className="rounded-2xl border border-white/10 bg-white/5 p-6"
-            >            
-              <p className="text-sm text-blue-400">Aug 2023 - Apr 2024</p>
-              <h3 className="mt-2 text-2xl font-bold">Math Instructional Design Assistant</h3>
-              <p className="text-gray-400">Brigham Young University • Provo, Utah</p>
-              <p className="mt-4 text-gray-300">
-                Built and deployed web-based applications using JavaScript, HTML, and CSS.
-                Designed reusable Python modules to improve scalability and reduce
-                development time.
-              </p>
-            </motion.div>
-
-            <motion.div
-              variants={fadeUp}
-              whileHover={{ y: -6, scale: 1.03 }}
-              className="rounded-2xl border border-white/10 bg-white/5 p-6"
-            > 
-              <p className="text-sm text-blue-400">Sept 2022 - Dec 2022</p>
-              <h3 className="mt-2 text-2xl font-bold">Python Developer</h3>
-              <p className="text-gray-400">Asfaltics • Bogota, Colombia</p>
-              <p className="mt-4 text-gray-300">
-                Built a Python GUI integrating OAK-D cameras and GPS for AI-driven road
-                inspection. Developed data processing pipelines and resolved multithreading
-                issues for synchronized camera inputs.
-              </p>
-            </motion.div>
-          </div>
-        </section>
-
-        <section id="projects" className="border-t border-white/10 py-24">
-          <h2 className="mb-10 text-4xl font-bold">Projects</h2>
-
-          <div className="grid gap-6 md:grid-cols-2">
-            {projects.map((project) => (
-              <motion.div
-                key={project.title}
-                initial={{ opacity: 0, y: 40 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.5 }}
-                whileHover={{ y: -8, scale: 1.02 }}
-                className="rounded-2xl border border-white/10 bg-white/5 p-6 transition hover:bg-white/10"
-              >
-                <h3 className="text-2xl font-bold">{project.title}</h3>
-                <p className="mt-4 text-gray-300">{project.description}</p>
-
-                <div className="mt-6 flex flex-wrap gap-2">
-                  {project.tags.map((tag) => (
-                    <span
-                      key={tag}
-                      className="rounded-full border border-blue-400/30 bg-blue-400/10 px-3 py-1 text-sm text-blue-300"
-                    >
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-              </motion.div>
-              
-            ))}
-          </div>
-        </section>
-
-        <motion.section
-          id="case-studies"
-          className="border-t border-white/10 py-24"
-          initial="hidden"
-          whileInView="show"
-          viewport={{ once: true }}
-          variants={fadeUp}
-        >
-          <div className="mb-10">
-            <p className="mb-3 text-sm font-semibold uppercase tracking-[0.3em] text-blue-400">
-              Detailed project breakdowns
-            </p>
-            <h2 className="text-4xl font-bold">Case Studies</h2>
-            <p className="mt-4 max-w-3xl text-lg leading-8 text-gray-300">
-              A deeper look at selected projects, including the problem, solution,
-              technologies used, and final outcome. Click each project to expand it.
-            </p>
-          </div>
-
-          <div className="space-y-4">
-            {caseStudies.map((study, index) => {
-              const isOpen = openCase === index;
-
-              return (
-                <motion.article
-                  key={study.title}
-                  initial={{ opacity: 0, y: 30 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.45, delay: index * 0.06 }}
-                  className="overflow-hidden rounded-3xl border border-white/10 bg-white/5 transition hover:bg-white/10"
-                >
-                  <button
-                    type="button"
-                    onClick={() => setOpenCase(isOpen ? null : index)}
-                    className="flex w-full flex-col gap-4 p-6 text-left md:flex-row md:items-center md:justify-between"
-                  >
-                    <div className="flex items-start gap-5">
-                      <span className="text-2xl font-bold text-blue-400">
-                        {String(index + 1).padStart(2, '0')}
-                      </span>
-
-                      <div>
-                        <h3 className="text-2xl font-bold">{study.title}</h3>
-                        <p className="mt-1 text-sm text-blue-300">{study.subtitle}</p>
-                        <p className="mt-3 max-w-2xl text-gray-300">{study.summary}</p>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-3">
-                      <div className="hidden flex-wrap gap-2 md:flex md:justify-end">
-                        {study.metrics.map((metric) => (
-                          <span
-                            key={metric}
-                            className="rounded-full border border-blue-400/30 bg-blue-400/10 px-3 py-1 text-xs text-blue-300"
-                          >
-                            {metric}
-                          </span>
-                        ))}
-                      </div>
-
-                      <span className="text-2xl text-gray-300">
-                        {isOpen ? '−' : '+'}
-                      </span>
-                    </div>
-                  </button>
-
-                  <motion.div
-                    initial={false}
-                    animate={{
-                      height: isOpen ? 'auto' : 0,
-                      opacity: isOpen ? 1 : 0,
-                    }}
-                    transition={{ duration: 0.35, ease: 'easeInOut' }}
-                    className="overflow-hidden"
-                  >
-                    <div className="border-t border-white/10 p-6 md:p-8">
-                      <div className="grid gap-6 lg:grid-cols-[0.8fr_1.2fr]">
-                        <div className="rounded-2xl border border-white/10 bg-black/20 p-5">
-                          <div className="flex h-64 items-center justify-center rounded-xl border border-white/10 bg-[#030712] text-center">
-                            <div>
-                              <p className="text-sm uppercase tracking-[0.25em] text-blue-400">
-                                Preview
-                              </p>
-                              <p className="mt-3 text-lg font-semibold text-white">
-                                {study.title}
-                              </p>
-                                {study.modelPath ? (
-                                  <ModelViewer
-                                    path={study.modelPath}
-                                    scale={study.modelScale || 1}
-                                    position={study.modelPosition || [0, 0, 0]}
-                                  />
-                                ) : (
-                                  <p className="mt-2 text-sm text-gray-400">
-                                    Project preview coming soon.
-                                  </p>
-                                )}
-                            </div>
-                          </div>
-
-                          <p className="mt-4 text-center text-sm text-gray-500">
-                            drag to rotate • scroll to zoom
-                          </p>
-                        </div>
-
-                        <div>
-                          <div className="grid gap-5 md:grid-cols-3">
-                            <div className="rounded-2xl border border-white/10 bg-black/20 p-5">
-                              <h4 className="mb-3 text-lg font-bold text-white">Problem</h4>
-                              <p className="text-sm leading-6 text-gray-300">{study.problem}</p>
-                            </div>
-
-                            <div className="rounded-2xl border border-white/10 bg-black/20 p-5">
-                              <h4 className="mb-3 text-lg font-bold text-white">Solution</h4>
-                              <p className="text-sm leading-6 text-gray-300">{study.solution}</p>
-                            </div>
-
-                            <div className="rounded-2xl border border-white/10 bg-black/20 p-5">
-                              <h4 className="mb-3 text-lg font-bold text-white">Result</h4>
-                              <p className="text-sm leading-6 text-gray-300">{study.result}</p>
-                            </div>
-                          </div>
-
-                          <div className="mt-6">
-                            <h4 className="mb-3 text-lg font-bold text-white">Technologies</h4>
-                            <div className="flex flex-wrap gap-2">
-                              {study.technologies.map((tech) => (
-                                <span
-                                  key={tech}
-                                  className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-sm text-gray-300"
-                                >
-                                  {tech}
-                                </span>
-                              ))}
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </motion.div>
-                </motion.article>
-              );
-            })}
-          </div>
-        </motion.section>
-
-
-        <section id="skills" className="border-t border-white/10 py-24">
-          <h2 className="mb-10 text-4xl font-bold">Skills</h2>
-
-          <div className="flex flex-wrap gap-3">
-            {skills.map((skill) => (
-              <span
-                key={skill}
-                className="rounded-full border border-white/10 bg-white/5 px-4 py-2 text-gray-200"
-              >
-                {skill}
-              </span>
-            ))}
-          </div>
-        </section>
-
-        <section id="education" className="border-t border-white/10 py-24">
-          <h2 className="mb-10 text-4xl font-bold">Education</h2>
-
-          <div className="grid gap-6 md:grid-cols-2">
-            <div className="rounded-2xl border border-white/10 bg-white/5 p-6">
-              <p className="text-sm text-blue-400">Expected 2026</p>
-              <h3 className="mt-2 text-2xl font-bold">B.S. Software Engineering</h3>
-              <p className="text-gray-400">Ensign College • Salt Lake City, Utah</p>
-              <p className="mt-4 text-gray-300">
-                OO Design, Data Structures, Java, Python, API Architecture, AI, and automation.
-              </p>
-            </div>
-
-            <div className="rounded-2xl border border-white/10 bg-white/5 p-6">
-              <p className="text-sm text-blue-400">2022</p>
-              <h3 className="mt-2 text-2xl font-bold">B.S. Mechanical Engineering</h3>
-              <p className="text-gray-400">National University of Colombia • Bogota, Colombia</p>
-              <p className="mt-4 text-gray-300">
-                Robotic design, modeling, automation systems, mechanics, and engineering systems design.
-              </p>
-            </div>
-          </div>
-        </section>
-
-        <section id="contact" className="border-t border-white/10 py-24">
-          <h2 className="mb-6 text-4xl font-bold">Contact</h2>
-          <p className="mb-8 max-w-2xl text-lg text-gray-300">
-            I am open to AI, software engineering, automation, and technical internship opportunities.
-          </p>
-
-          <div className="flex flex-wrap gap-4">
-            <a
-              href="mailto:dfurbinasierra@gmail.com"
-              className="rounded-full bg-white px-6 py-3 font-semibold text-black transition hover:bg-gray-200"
-            >
-              Email Me
-            </a>
-
-            <a
-              href="https://www.linkedin.com/in/daniel-urbina-sierra"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="rounded-full border border-white/20 px-6 py-3 font-semibold text-white transition hover:bg-white hover:text-black"
-            >
-              LinkedIn
-            </a>
-
-            <a
-              href="https://github.com/UrbinaDan"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="rounded-full border border-white/20 px-6 py-3 font-semibold text-white transition hover:bg-white hover:text-black"
-            >
-              GitHub
-            </a>
-          </div>
-        </section>
-      </main>
-
-      <footer className="border-t border-white/10 py-8 text-center text-sm text-gray-500">
-        © 2026 Daniel Urbina. Built with Next.js and Tailwind CSS.
-      </footer>
-    </div>
-  );
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [filter, setFilter] = useState('All work');
+  const [motionPaused, setMotionPaused] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [copyError, setCopyError] = useState(false);
+  const [active, setActive] = useState('');
+  const progressRef = useRef(null);
+  const copyTimer = useRef(null);
+  const navRef = useRef(null);
+  useEffect(() => {
+    try { setMotionPaused(localStorage.getItem('portfolio-motion') === 'paused'); } catch {}
+    const updateProgress = () => {
+      const distance = document.documentElement.scrollHeight - window.innerHeight;
+      if (progressRef.current) progressRef.current.style.transform = `scaleX(${distance > 0 ? window.scrollY / distance : 0})`;
+    };
+    updateProgress();
+    window.addEventListener('scroll', updateProgress, {passive:true});
+    window.addEventListener('resize', updateProgress);
+    const observer = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
+      entries.forEach(entry => { if(entry.isIntersecting) setActive(entry.target.id); });
+    }, {rootMargin: '-20% 0px -55% 0px'}) : null;
+    document.querySelectorAll('main > section[id]').forEach(section=>observer?.observe(section));
+    return () => { window.removeEventListener('scroll', updateProgress); window.removeEventListener('resize', updateProgress); observer?.disconnect(); clearTimeout(copyTimer.current); };
+  }, []);
+  useEffect(() => {
+    const close = e => { if(e.key==='Escape') { setMenuOpen(false); navRef.current?.focus(); } };
+    if(menuOpen) document.getElementById('main-navigation')?.querySelector('a')?.focus();
+    if(menuOpen) window.addEventListener('keydown',close);
+    return () => window.removeEventListener('keydown',close);
+  }, [menuOpen]);
+  function toggleMotion() {
+    setMotionPaused(value => { try { localStorage.setItem('portfolio-motion', value ? 'playing' : 'paused'); } catch {} return !value; });
+  }
+  async function copyEmail() {
+    try { await navigator.clipboard.writeText(email); setCopied(true); setCopyError(false); clearTimeout(copyTimer.current); copyTimer.current=setTimeout(()=>setCopied(false),2500); }
+    catch { setCopyError(true); }
+  }
+  function tiltPortrait(e) {
+    if (motionPaused || window.matchMedia('(prefers-reduced-motion: reduce), (pointer: coarse)').matches) return;
+    const rect=e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty('--tilt-x',`${((e.clientY-rect.top)/rect.height-.5)*-7}deg`);
+    e.currentTarget.style.setProperty('--tilt-y',`${((e.clientX-rect.left)/rect.width-.5)*7}deg`);
+  }
+  const visible = caseStudies.map((study,index)=>({study,index})).filter(({index})=>filter==='All work'||(filter==='Robotics'?index===4:index!==4));
+  return <div className="portfolio" data-motion={motionPaused?'paused':'playing'}>
+    <Head><title>Daniel Urbina — AI Developer & Software Engineer</title><meta name="description" content="Daniel Urbina builds AI tools, automation systems, and software products. Explore projects in computer vision, real-time AI, and robotics."/><meta name="theme-color" content="#101714"/><link rel="canonical" href="https://urbinadan.github.io/NextJSCursor/"/><meta property="og:type" content="website"/><meta property="og:title" content="Daniel Urbina — Engineering ideas into intelligent systems."/><meta property="og:description" content="AI development, software engineering, and a mechanical engineer’s perspective. Explore Daniel’s selected work."/><meta property="og:url" content="https://urbinadan.github.io/NextJSCursor/"/><meta property="og:image" content="https://urbinadan.github.io/NextJSCursor/profile.png"/><meta name="twitter:card" content="summary"/></Head>
+    <a className="skip-link" href="#main">Skip to content</a>
+    <header className="site-header"><div className="header-inner"><a className="brand" href="#top" aria-label="Daniel Urbina, back to top"><span className="brand-mark">du<span>.</span></span><span className="brand-name">Daniel Urbina</span></a><nav id="main-navigation" aria-label="Main navigation" className={menuOpen?'main-nav is-open':'main-nav'}>{[['projects','Work'],['about','About'],['experience','Experience'],['contact','Contact']].map(([id,label])=><a key={id} href={`#${id}`} aria-current={active===id?'location':undefined} onClick={()=>setMenuOpen(false)}>{label}</a>)}<a className="mobile-design-link" href={`${base}/graphic-design.html`}>Creative work</a></nav><div className="header-actions"><button type="button" className="motion-toggle" onClick={toggleMotion} aria-pressed={motionPaused} aria-label={motionPaused?'Resume decorative animations':'Pause decorative animations'}>{motionPaused?<FiPlay/>:<FiPause/>}<span>Motion {motionPaused?'off':'on'}</span></button><a className="header-contact" href={`mailto:${email}`}>Let’s talk <FiMail/></a><button ref={navRef} type="button" className="menu-toggle" aria-label={menuOpen?'Close navigation':'Open navigation'} aria-expanded={menuOpen} aria-controls="main-navigation" onClick={()=>setMenuOpen(!menuOpen)}>{menuOpen?<FiX/>:<FiMenu/>}</button></div></div><div ref={progressRef} className="scroll-progress"/></header>
+    <main id="main">
+      <section id="top" className="hero section-shell"><div className="hero-copy"><div className="hero-intro"><span className="intro-line"/><span>AI developer & multidisciplinary engineer</span></div><h1>Engineering ideas into <em>intelligent</em> systems<span className="accent">.</span></h1><p className="hero-description">I’m Daniel. I combine a mechanical engineer’s mindset with software and AI to build things that solve real problems.</p><div className="hero-buttons"><a className="button button-primary" href="#projects">Explore my work <FiLayers/></a><a className="button button-plain" href="#about">A little about me</a></div><div className="hero-caption"><span>Code. Connect. Create.</span><span>Based in Utah · Built with curiosity</span></div></div>
+      <div className="hero-art"><div className="orbital orbital-one"/><div className="orbital orbital-two"/><div className="portrait-shell" onPointerMove={tiltPortrait} onPointerLeave={e=>{e.currentTarget.style.setProperty('--tilt-x','0deg');e.currentTarget.style.setProperty('--tilt-y','0deg');}}><div className="portrait-topline"><span>THE PERSON BEHIND THE CODE</span><FiPlus/></div><img className="portrait" src={`${base}/profile.webp`} width="800" height="800" alt="Daniel Urbina smiling with a city skyline behind him" fetchPriority="high"/><div className="portrait-overlay"><span>Daniel Urbina</span><span>Engineer. Builder. Explorer.</span></div></div><div className="floating-label label-ai"><FiCpu/><span>Intelligence<br/><strong>with intention.</strong></span></div><div className="floating-label label-engineering"><FiBox/><span>Digital thinking.<br/><strong>Real-world impact.</strong></span></div><span className="art-coordinate">SOFTWARE × AI × ENGINEERING</span></div>
+      </section>
+      <div className="expertise-strip"><div className="section-shell strip-inner"><span>Bridging disciplines</span><span>Artificial intelligence</span><i/><span>Full-stack development</span><i/><span>Mechanical engineering</span><span className="strip-symbol">✳</span></div></div>
+      <section id="projects" className="section-shell work-section"><Reveal className="section-heading"><div><p className="eyebrow">Selected work</p><h2>Ideas made <em>real.</em></h2></div><p>A collection of systems that connect intelligent software with practical problems.</p></Reveal><div id="case-studies" className="project-toolbar"><div className="filters" role="group" aria-label="Filter projects">{categories.map(category=><button type="button" key={category} aria-pressed={filter===category} className={filter===category?'filter is-active':'filter'} onClick={()=>setFilter(category)}>{category}</button>)}</div><p className="project-count" role="status">{visible.length} {visible.length===1?'project':'projects'}</p></div><div className="project-grid">{visible.map(({study,index})=><ProjectCard key={study.title} study={study} index={index}/>)}</div><Reveal className="creative-link"><div><span className="eyebrow">Beyond the code</span><p>There’s a creative side, too.</p></div><a className="button button-secondary" href={`${base}/graphic-design.html`}>Explore design & media <FiLayers/></a></Reveal></section>
+      <section id="about" className="about-section"><div className="section-shell"><Reveal className="about-grid"><div><p className="eyebrow">A little about me</p><h2>Two disciplines.<br/>One curious <em>mind.</em></h2><div className="discipline-art" aria-hidden="true"><div>Engineering</div><span>×</span><div>Intelligence</div></div></div><div className="about-copy"><p className="large-copy">I like understanding how things work.<br/>And then making them work better.</p><p>My background in mechanical engineering taught me to think in systems. Studying software engineering gave me a new way to build them.</p><p>Today, I bring those perspectives together through AI assistants, computer vision pipelines, automation tools, and backend APIs. I’m interested in the point where a technical idea becomes something useful.</p><div className="about-facts"><div><strong>100<span>+</span></strong><span>Deployed learning<br/>components improved</span></div><div><strong>5</strong><span>Featured projects across<br/>software, AI, and robotics</span></div></div></div></Reveal><Reveal className="skills-section" id="skills"><div className="small-heading"><h3>My working toolkit</h3><span>Different tools. Connected thinking.</span></div><div className="skill-grid">{skillGroups.map(({icon:Icon,name,text,skills})=><div className="skill-group" key={name}><Icon className="skill-icon"/><h4>{name}</h4><p>{text}</p><div className="tags">{skills.map(skill=><span key={skill}>{skill}</span>)}</div></div>)}</div></Reveal></div></section>
+      <section id="experience" className="section-shell experience-section"><Reveal className="section-heading"><div><p className="eyebrow">The path so far</p><h2>Learning by <em>building.</em></h2></div><p>From physical systems to the software people use every day.</p></Reveal><div className="experience-list">{experience.map(item=><Reveal className="experience-row" key={item.company}><div className="experience-date"><span className="timeline-dot"/>{item.date}</div><div><h3>{item.role}</h3><p className="company">{item.company}<span> / {item.place}</span></p><p>{item.text}</p></div></Reveal>)}</div><Reveal className="education" id="education"><p className="eyebrow">Foundations</p><div className="education-grid"><div><span className="education-date">Expected 2026</span><h3>B.S. Software Engineering</h3><p>Ensign College · Salt Lake City, Utah</p></div><div><span className="education-date">2022</span><h3>B.S. Mechanical Engineering</h3><p>National University of Colombia · Bogotá, Colombia</p></div></div></Reveal></section>
+      <section id="contact" className="contact-section"><div className="contact-orbit" aria-hidden="true"/><Reveal className="section-shell contact-inner"><p className="eyebrow">Have something in mind?</p><h2>Let’s build something<br/><em>that matters.</em></h2><p>I’m open to opportunities in AI, software engineering,<br className="desktop-break"/> automation, and technical internships.</p><a className="button button-primary contact-button" href={`mailto:${email}`}>Start a conversation <FiMail/></a><div className="email-row"><a href={`mailto:${email}`}>{email}</a><button type="button" className="copy-button" onClick={copyEmail} aria-label="Copy email address">{copied?<FiCheck/>:<FiCopy/>}</button><span className="copy-status" role="status">{copied?'Copied!':copyError?'Please select and copy the email.':''}</span></div><div className="social-links"><a href="https://github.com/UrbinaDan" target="_blank" rel="noopener noreferrer"><FiGithub/> GitHub</a><a href="https://www.linkedin.com/in/daniel-urbina-sierra" target="_blank" rel="noopener noreferrer"><FiLinkedin/> LinkedIn</a></div></Reveal></section>
+    </main><footer className="site-footer section-shell"><a className="brand-mark" href="#top" aria-label="Back to top">du<span>.</span></a><p>© 2026 Daniel Urbina</p><p>Built with curiosity. Made to keep evolving.</p><a href="#top">Back to top</a></footer>
+  </div>;
 }
