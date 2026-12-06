@@ -11,7 +11,8 @@ button:disabled { cursor:wait; }
 a { text-decoration:none; }
 :focus-visible { outline:2px solid var(--accent); outline-offset:6px; }
 ::selection { background:var(--accent); color:var(--bg); }
-.portfolio { color:var(--ink); background:var(--bg); overflow:clip; font-size:16px; line-height:1.6; }
+.portfolio { position:relative; isolation:isolate; color:var(--ink); background:var(--bg); overflow:clip; font-size:16px; line-height:1.6; }
+.portfolio > main,.portfolio > footer { position:relative; z-index:1; }
 .portfolio p,.portfolio h1,.portfolio h2,.portfolio h3,.portfolio h4 { margin:0; }
 .portfolio a { color:inherit; }
 .portfolio button { color:inherit; }
@@ -241,3 +242,27 @@ a { text-decoration:none; }
 @media (max-width:360px) { .project-toolbar {align-items:flex-start;flex-direction:column;}.hero h1 {font-size:2.7rem;}.brand-name {font-size:.75rem;}.motion-toggle span {display:none;} }
 @media (forced-colors:active) { .hero h1 em {-webkit-text-fill-color:currentColor;background:none;} }
 .label-engineering { bottom:145px; }
+
+/* A moving night sky: softly lit, with the original midnight palette underneath. */
+.ambient-background { position:fixed; inset:0; z-index:0; overflow:hidden; pointer-events:none; background:radial-gradient(ellipse at 80% 18%,#14254b55,transparent 60%); }
+.ambient-glow { position:absolute; width:min(1100px,100vw); height:100vh; will-change:transform; }
+.ambient-glow-blue { top:-32%; right:-18%; background:radial-gradient(ellipse at center,#3a76eb38 0%,#294eac24 32%,transparent 67%); animation:ambient-blue 24s ease-in-out infinite alternate; }
+.ambient-glow-violet { top:18%; left:-33%; background:radial-gradient(ellipse at center,#795bce29 0%,#3e337b18 36%,transparent 68%); animation:ambient-violet 30s ease-in-out infinite alternate; }
+.ambient-grid { position:absolute; inset:-60px; background-image:linear-gradient(#a9c2ff09 1px,transparent 1px),linear-gradient(90deg,#a9c2ff09 1px,transparent 1px); background-size:60px 60px; mask-image:radial-gradient(ellipse at 70% 30%,#0008,transparent 65%); -webkit-mask-image:radial-gradient(ellipse at 70% 30%,#0008,transparent 65%); animation:ambient-grid 32s linear infinite; }
+.ambient-stars { position:absolute; inset:0; }
+.ambient-stars span { position:absolute; width:2px; height:2px; border-radius:50%; background:#c3d7ff; box-shadow:0 0 9px #8db8ff66; opacity:.3; animation:star-fade 7s ease-in-out infinite; animation-delay:var(--star-delay); }
+.ambient-stars span:nth-child(3n) { width:3px; height:3px; background:#c2b3ff; }
+.hero:before { background:radial-gradient(ellipse at 82% 38%,#365bce0d,transparent 55%); }
+.hero h1 em { display:inline-block; }
+.hero h1 em .decode-visual { -webkit-text-fill-color:currentColor; color:#a6c7ff; }
+.hero h1 em .decode-sizer { background:linear-gradient(110deg,#99c8ff 10%,#b0adff 90%); background-clip:text; -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+.decode-word { display:inline-block; position:relative; white-space:pre; }
+.decode-visual { position:absolute; top:0; left:0; white-space:pre; width:max-content; transform-origin:left center; pointer-events:none; }
+.decode-glyph { color:var(--accent); font-style:normal; }
+[data-page-hidden="true"] *,[data-page-hidden="true"] *:before,[data-page-hidden="true"] *:after { animation-play-state:paused!important; }
+@keyframes ambient-blue { from { transform:translate3d(-8%,0,0) rotate(-12deg) scale(.9); opacity:.6; } to { transform:translate3d(4%,14%,0) rotate(10deg) scale(1.15); opacity:1; } }
+@keyframes ambient-violet { from { transform:translate3d(0,12%,0) scale(1); opacity:.6; } to { transform:translate3d(25%,-8%,0) scale(1.15); opacity:1; } }
+@keyframes ambient-grid { to { transform:translate3d(0,60px,0); } }
+@keyframes star-fade { 0%,100% { opacity:.15; transform:scale(.8); } 50% { opacity:.6; transform:scale(1.2); } }
+@media (max-width:600px) { .ambient-glow {width:130vw;height:85vh;will-change:auto;}.ambient-glow-blue {top:-8%;right:-40%;}.ambient-glow-violet {top:45%;left:-50%;}.ambient-grid {background-size:48px 48px;animation:none;}.ambient-stars span:nth-child(even) {display:none;} }
+@media (forced-colors:active) { .ambient-background {display:none;}.hero h1 em .decode-sizer {-webkit-text-fill-color:currentColor;background:none;} }

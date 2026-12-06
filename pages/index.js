@@ -3,6 +3,8 @@ import dynamic from 'next/dynamic';
 import { useEffect, useRef, useState } from 'react';
 import { FiGithub, FiLinkedin, FiMail, FiMenu, FiX, FiPlus, FiMinus, FiBox, FiCpu, FiCode, FiLayers, FiPause, FiPlay, FiCheck, FiCopy } from 'react-icons/fi';
 import { caseStudies } from '../data/portfolio';
+import DecodeText from '../components/DecodeText';
+import AmbientBackground from '../components/AmbientBackground';
 
 const ModelViewer = dynamic(() => import('../components/ModelViewer'), { ssr: false, loading: () => <p className="model-loading">Preparing 3D viewer…</p> });
 const base = '/NextJSCursor';
@@ -74,6 +76,8 @@ export default function Home() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [filter, setFilter] = useState('All work');
   const [motionPaused, setMotionPaused] = useState(false);
+  const [decodeReplay, setDecodeReplay] = useState(0);
+  const [pageHidden, setPageHidden] = useState(false);
   const [copied, setCopied] = useState(false);
   const [copyError, setCopyError] = useState(false);
   const [active, setActive] = useState('');
@@ -82,6 +86,9 @@ export default function Home() {
   const navRef = useRef(null);
   useEffect(() => {
     try { setMotionPaused(localStorage.getItem('portfolio-motion') === 'paused'); } catch {}
+    const updateVisibility = () => setPageHidden(document.hidden);
+    updateVisibility();
+    document.addEventListener('visibilitychange', updateVisibility);
     const updateProgress = () => {
       const distance = document.documentElement.scrollHeight - window.innerHeight;
       if (progressRef.current) progressRef.current.style.transform = `scaleX(${distance > 0 ? window.scrollY / distance : 0})`;
@@ -93,7 +100,7 @@ export default function Home() {
       entries.forEach(entry => { if(entry.isIntersecting) setActive(entry.target.id); });
     }, {rootMargin: '-20% 0px -55% 0px'}) : null;
     document.querySelectorAll('main > section[id]').forEach(section=>observer?.observe(section));
-    return () => { window.removeEventListener('scroll', updateProgress); window.removeEventListener('resize', updateProgress); observer?.disconnect(); clearTimeout(copyTimer.current); };
+    return () => { window.removeEventListener('scroll', updateProgress); window.removeEventListener('resize', updateProgress); document.removeEventListener('visibilitychange', updateVisibility); observer?.disconnect(); clearTimeout(copyTimer.current); };
   }, []);
   useEffect(() => {
     const close = e => { if(e.key==='Escape') { setMenuOpen(false); navRef.current?.focus(); } };
@@ -115,12 +122,13 @@ export default function Home() {
     e.currentTarget.style.setProperty('--tilt-y',`${((e.clientX-rect.left)/rect.width-.5)*7}deg`);
   }
   const visible = caseStudies.map((study,index)=>({study,index})).filter(({index})=>filter==='All work'||(filter==='Robotics'?index===4:index!==4));
-  return <div className="portfolio" data-motion={motionPaused?'paused':'playing'}>
+  return <div className="portfolio" data-motion={motionPaused?'paused':'playing'} data-page-hidden={pageHidden}>
     <Head><title>Daniel Urbina — AI Developer & Software Engineer</title><meta name="description" content="Daniel Urbina builds AI tools, automation systems, and software products. Explore projects in computer vision, real-time AI, and robotics."/><meta name="theme-color" content="#050816"/><link rel="canonical" href="https://urbinadan.github.io/NextJSCursor/"/><meta property="og:type" content="website"/><meta property="og:title" content="Daniel Urbina — Engineering ideas into intelligent systems."/><meta property="og:description" content="AI development, software engineering, and a mechanical engineer’s perspective. Explore Daniel’s selected work."/><meta property="og:url" content="https://urbinadan.github.io/NextJSCursor/"/><meta property="og:image" content="https://urbinadan.github.io/NextJSCursor/profile.png"/><meta name="twitter:card" content="summary"/></Head>
     <a className="skip-link" href="#main">Skip to content</a>
-    <header className="site-header"><div className="header-inner"><a className="brand" href="#top" aria-label="Daniel Urbina, back to top"><span className="brand-mark">du<span>.</span></span><span className="brand-name">Daniel Urbina</span></a><nav id="main-navigation" aria-label="Main navigation" className={menuOpen?'main-nav is-open':'main-nav'}>{[['projects','Work'],['about','About'],['experience','Experience'],['contact','Contact']].map(([id,label])=><a key={id} href={`#${id}`} aria-current={active===id?'location':undefined} onClick={()=>setMenuOpen(false)}>{label}</a>)}<a className="mobile-design-link" href={`${base}/graphic-design.html`}>Creative work</a></nav><div className="header-actions"><button type="button" className="motion-toggle" onClick={toggleMotion} aria-pressed={motionPaused} aria-label={motionPaused?'Resume decorative animations':'Pause decorative animations'}>{motionPaused?<FiPlay/>:<FiPause/>}<span>Motion {motionPaused?'off':'on'}</span></button><a className="header-contact" href={`mailto:${email}`}>Let’s talk <FiMail/></a><button ref={navRef} type="button" className="menu-toggle" aria-label={menuOpen?'Close navigation':'Open navigation'} aria-expanded={menuOpen} aria-controls="main-navigation" onClick={()=>setMenuOpen(!menuOpen)}>{menuOpen?<FiX/>:<FiMenu/>}</button></div></div><div ref={progressRef} className="scroll-progress"/></header>
+    <AmbientBackground />
+    <header className="site-header"><div className="header-inner"><a className="brand" href="#top" aria-label="Daniel Urbina, back to top" onClick={()=>setDecodeReplay(value=>value+1)}><span className="brand-mark">du<span>.</span></span><span className="brand-name"><DecodeText text="Daniel Urbina" japanese="ダニエル・ウルビナ" paused={motionPaused} replayKey={decodeReplay} delay={250} duration={1200}/></span></a><nav id="main-navigation" aria-label="Main navigation" className={menuOpen?'main-nav is-open':'main-nav'}>{[['projects','Work'],['about','About'],['experience','Experience'],['contact','Contact']].map(([id,label])=><a key={id} href={`#${id}`} aria-current={active===id?'location':undefined} onClick={()=>setMenuOpen(false)}>{label}</a>)}<a className="mobile-design-link" href={`${base}/graphic-design.html`}>Creative work</a></nav><div className="header-actions"><button type="button" className="motion-toggle" onClick={toggleMotion} aria-pressed={motionPaused} aria-label={motionPaused?'Resume decorative animations':'Pause decorative animations'}>{motionPaused?<FiPlay/>:<FiPause/>}<span>Motion {motionPaused?'off':'on'}</span></button><a className="header-contact" href={`mailto:${email}`}>Let’s talk <FiMail/></a><button ref={navRef} type="button" className="menu-toggle" aria-label={menuOpen?'Close navigation':'Open navigation'} aria-expanded={menuOpen} aria-controls="main-navigation" onClick={()=>setMenuOpen(!menuOpen)}>{menuOpen?<FiX/>:<FiMenu/>}</button></div></div><div ref={progressRef} className="scroll-progress"/></header>
     <main id="main">
-      <section id="top" className="hero section-shell"><div className="hero-copy"><div className="hero-intro"><span className="intro-line"/><span>AI developer & multidisciplinary engineer</span></div><h1>Engineering ideas into <em>intelligent</em> systems<span className="accent">.</span></h1><p className="hero-description">I’m Daniel. I combine a mechanical engineer’s mindset with software and AI to build things that solve real problems.</p><div className="hero-buttons"><a className="button button-primary" href="#projects">Explore my work <FiLayers/></a><a className="button button-plain" href="#about">A little about me</a></div><div className="hero-caption"><span>Code. Connect. Create.</span><span>Based in Utah · Built with curiosity</span></div></div>
+      <section id="top" className="hero section-shell"><div className="hero-copy"><div className="hero-intro"><span className="intro-line"/><DecodeText text="AI developer & multidisciplinary engineer" japanese="AIカイハツシャ・ソフトウェアコウガク・キカイコウガク" paused={motionPaused} replayKey={decodeReplay} delay={450} duration={1700}/></div><h1>Engineering ideas into <em><DecodeText text="intelligent" japanese="インテリジェント" paused={motionPaused} replayKey={decodeReplay} delay={650} duration={1400}/></em> systems<span className="accent">.</span></h1><p className="hero-description">I’m Daniel. I combine a mechanical engineer’s mindset with software and AI to build things that solve real problems.</p><div className="hero-buttons"><a className="button button-primary" href="#projects">Explore my work <FiLayers/></a><a className="button button-plain" href="#about">A little about me</a></div><div className="hero-caption"><span>Code. Connect. Create.</span><span>Based in Utah · Built with curiosity</span></div></div>
       <div className="hero-art"><div className="orbital orbital-one"/><div className="orbital orbital-two"/><div className="portrait-shell" onPointerMove={tiltPortrait} onPointerLeave={e=>{e.currentTarget.style.setProperty('--tilt-x','0deg');e.currentTarget.style.setProperty('--tilt-y','0deg');}}><div className="portrait-topline"><span>THE PERSON BEHIND THE CODE</span><FiPlus/></div><img className="portrait" src={`${base}/profile.webp`} width="800" height="800" alt="Daniel Urbina smiling with a city skyline behind him" fetchPriority="high"/><div className="portrait-overlay"><span>Daniel Urbina</span><span>Engineer. Builder. Explorer.</span></div></div><div className="floating-label label-ai"><FiCpu/><span>Intelligence<br/><strong>with intention.</strong></span></div><div className="floating-label label-engineering"><FiBox/><span>Digital thinking.<br/><strong>Real-world impact.</strong></span></div><span className="art-coordinate">SOFTWARE × AI × ENGINEERING</span></div>
       </section>
       <div className="expertise-strip"><div className="section-shell strip-inner"><span>Bridging disciplines</span><span>Artificial intelligence</span><i/><span>Full-stack development</span><i/><span>Mechanical engineering</span><span className="strip-symbol">✳</span></div></div>
