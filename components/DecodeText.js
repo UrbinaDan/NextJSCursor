@@ -1,12 +1,11 @@
-import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 
 const defaultGlyphs = 'アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワン';
-const useBrowserLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
+const scanTransition = 'clip-path 80ms linear';
 
 /**
- * One bounded decode on mount or replayKey change. Pausing, hiding the page,
- * or enabling reduced motion settles to English without replaying on return.
- * Whole-word sizers preserve the final font's kerning and line wrapping.
+ * Reveal untouched English typography behind a short Japanese scanning effect.
+ * English owns the layout and accessible text; decorative glyphs never resize it.
  */
 export default function DecodeText({
   text,
@@ -17,29 +16,29 @@ export default function DecodeText({
   replayKey = 0,
   className = '',
 }) {
-  const rootRef = useRef(null);
   const pausedRef = useRef(paused);
   const stopRef = useRef(() => {});
-  // English is the server output and the first client render.
+  // Server output and first hydration are the same, readable English.
   const [frame, setFrame] = useState(null);
 
-  const { words, characters, count } = useMemo(() => {
-    let index = 0;
-    let order = 0;
-    const characters = Array.from(text);
+  const { words, count, glyphs } = useMemo(() => {
+    let cursor = 0;
+    let glyphCursor = 0;
+    const requested = Array.from(japanese || '').filter((letter) => !/\s/u.test(letter));
+    const glyphs = requested.length ? requested : Array.from(defaultGlyphs);
     const words = (text.match(/\s+|\S+/gu) || []).map((value) => {
       const whitespace = /^\s+$/u.test(value);
-      const letters = Array.from(value).map((letter) => ({
-        letter,
-        index: index++,
-        order: whitespace ? -1 : order++,
-      }));
-      return { value, whitespace, letters };
+      const length = Array.from(value).length;
+      const start = cursor;
+      if (!whitespace) cursor += length;
+      // Fewer, naturally sized glyphs fit the English word without compression.
+      const cells = whitespace ? [] : Array.from({ length: Math.max(1, Math.floor(length * 0.55)) }, () => glyphCursor++);
+      return { value, whitespace, start, length, cells };
     });
-    return { words, characters, count: order };
-  }, [text]);
+    return { words, count: cursor, glyphs };
+  }, [text, japanese]);
 
-  // This effect deliberately does not trigger a new animation on unpause.
+  // Turning motion back on does not replay an interrupted animation.
   useEffect(() => {
     pausedRef.current = paused;
     if (paused) stopRef.current();
@@ -49,11 +48,8 @@ export default function DecodeText({
     let timer;
     let stopped = false;
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const requestedGlyphs = Array.from(japanese || '').filter((letter) => !/\s/u.test(letter));
-    const glyphs = requestedGlyphs.length ? requestedGlyphs : Array.from(defaultGlyphs);
     const wait = Number.isFinite(delay) ? Math.max(0, delay) : 400;
     const length = Number.isFinite(duration) ? Math.max(0, duration) : 1400;
-
     const stop = () => {
       stopped = true;
       window.clearTimeout(timer);
@@ -68,12 +64,8 @@ export default function DecodeText({
     document.addEventListener('visibilitychange', handleVisibility);
 
     if (!pausedRef.current && !preference.matches && !document.hidden && count > 0 && length > 0) {
-      let initialOrder = 0;
-      setFrame({
-        source: text,
-        resolved: 0,
-        output: characters.map((letter) => /\s/u.test(letter) ? letter : glyphs[initialOrder++ % glyphs.length]),
-      });
+      // Start in Japanese promptly, then hold before the left-to-right reveal.
+      setFrame({ source: text, progress: 0, cycle: 0, scanning: false });
       timer = window.setTimeout(() => {
         const start = performance.now();
         const tick = () => {
@@ -81,24 +73,11 @@ export default function DecodeText({
             stop();
             return;
           }
-          const progress = Math.min((performance.now() - start) / length, 1);
-          if (progress >= 1) {
-            stop();
-            return;
-          }
-          const resolved = Math.floor(progress * count);
-          let order = 0;
-          const output = characters.map((letter) => {
-            if (/\s/u.test(letter)) return letter;
-            const current = order++;
-            if (current < resolved) return letter;
-            // Start with the supplied Japanese sequence, then gently scramble.
-            return progress < 0.08
-              ? glyphs[current % glyphs.length]
-              : glyphs[Math.floor(Math.random() * glyphs.length)];
-          });
-          setFrame({ source: text, output, resolved });
-          timer = window.setTimeout(tick, 50);
+          const elapsed = performance.now() - start;
+          const progress = Math.min(elapsed / length, 1);
+          setFrame({ source: text, progress, cycle: Math.floor(elapsed / 120), scanning: progress < 1 });
+          // Let the last clipped edge finish its short transition before cleanup.
+          timer = window.setTimeout(progress >= 1 ? stop : tick, progress >= 1 ? 90 : 40);
         };
         tick();
       }, wait);
@@ -111,51 +90,53 @@ export default function DecodeText({
       document.removeEventListener('visibilitychange', handleVisibility);
       if (stopRef.current === stop) stopRef.current = () => {};
     };
-  }, [text, japanese, delay, duration, replayKey, characters, count]);
+  }, [text, japanese, delay, duration, replayKey, count]);
 
-  const currentFrame = !paused && frame?.source === text ? frame : null;
-
-  useBrowserLayoutEffect(() => {
-    if (!currentFrame || !rootRef.current) return;
-    const fitWords = () => {
-      rootRef.current?.querySelectorAll('.decode-visual').forEach((visual) => {
-        const sizer = visual.previousElementSibling;
-        const width = sizer?.getBoundingClientRect().width || 0;
-        const naturalWidth = visual.scrollWidth;
-        visual.style.transform = `scaleX(${naturalWidth > 0 ? Math.min(1, width / naturalWidth) : 1})`;
-      });
-    };
-    fitWords();
-    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(fitWords);
-    rootRef.current.querySelectorAll('.decode-word').forEach((word) => observer?.observe(word));
-    return () => observer?.disconnect();
-  }, [currentFrame]);
+  const current = !paused && frame?.source === text ? frame : null;
+  const cursor = current ? current.progress * count : count;
 
   return (
-    <span ref={rootRef} className={`decode-text ${className}`.trim()}>
+    <span className={`decode-text ${className}`.trim()}>
       {words.map((word, index) => {
         if (word.whitespace) return <Fragment key={index}>{word.value}</Fragment>;
-        const decoding = currentFrame && word.letters.some((letter) => letter.order >= currentFrame.resolved);
+        const progress = current ? Math.max(0, Math.min((cursor - word.start) / word.length, 1)) : 1;
+        const scanning = current?.scanning && cursor >= word.start && cursor < word.start + word.length;
+        const frontier = Math.floor(progress * word.cells.length);
         return (
           <span
             key={index}
-            className={`decode-word${decoding ? ' decode-decoding' : ''}`}
+            className={`decode-word${current && progress < 1 ? ' decode-decoding' : ''}${scanning ? ' decode-scanning' : ''}`}
             style={{ position: 'relative', display: 'inline-block', whiteSpace: 'pre' }}
           >
-            <span className="decode-sizer" style={{ opacity: decoding ? 0 : 1 }}>{word.value}</span>
-            {decoding && (
+            <span
+              className="decode-sizer"
+              style={{
+                display: 'inline-block',
+                clipPath: current ? `inset(-0.15em ${(1 - progress) * 100}% -0.15em -0.04em)` : undefined,
+                transition: current && current.progress > 0 ? scanTransition : 'none',
+              }}
+            >{word.value}</span>
+            {current && (
               <span
                 className="decode-visual"
                 aria-hidden="true"
-                style={{ position: 'absolute', left: 0, top: 0, width: 'max-content', whiteSpace: 'pre', transformOrigin: 'left center', pointerEvents: 'none' }}
+                style={{
+                  position: 'absolute', inset: 0, width: '100%',
+                  display: 'grid', gridTemplateColumns: `repeat(${word.cells.length}, minmax(0, 1fr))`,
+                  alignItems: 'center', overflow: 'hidden', whiteSpace: 'nowrap',
+                  clipPath: `inset(-0.15em 0 -0.15em ${progress * 100}%)`,
+                  transition: current.progress > 0 ? scanTransition : 'none', pointerEvents: 'none',
+                  fontSize: 'max(9px, 0.64em)', lineHeight: 1, letterSpacing: 0, fontStyle: 'normal',
+                }}
               >
-                {word.letters.map((letter) => (
-                  <span key={letter.index} className={letter.order < currentFrame.resolved ? 'decode-resolved' : 'decode-glyph'}>
-                    {currentFrame.output[letter.index]}
-                  </span>
-                ))}
+                {word.cells.map((base, cell) => {
+                  const active = scanning && cell >= frontier && cell <= frontier + 1;
+                  const glyph = glyphs[(base + (active ? current.cycle * 7 : 0)) % glyphs.length];
+                  return <span key={base} className={`decode-glyph ${active ? 'decode-glyph-active' : 'decode-glyph-waiting'}`} style={{ display: 'block', minWidth: 0, textAlign: 'center' }}>{glyph}</span>;
+                })}
               </span>
             )}
+            {scanning && <span className="decode-frontier" aria-hidden="true" style={{ position: 'absolute', left: `${progress * 100}%`, top: '12%', bottom: '12%', width: 1, pointerEvents: 'none', transition: 'left 80ms linear' }} />}
           </span>
         );
       })}
