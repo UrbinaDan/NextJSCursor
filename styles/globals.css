@@ -259,7 +259,7 @@ a { text-decoration:none; }
 .decode-word { display:inline-block; position:relative; white-space:pre; }
 .decode-visual { position:absolute; inset:0; pointer-events:none; font-style:normal; font-family:'Yu Gothic','Hiragino Kaku Gothic ProN',sans-serif; }
 .decode-glyph { color:#9badde; font-style:normal; }
-.decode-glyph-waiting { opacity:.42; }
+.decode-glyph-waiting { opacity:.72; }
 .decode-glyph-active { color:#d7e5ff; opacity:1; text-shadow:0 0 12px #8db8ff88; }
 .decode-frontier { background:linear-gradient(transparent,#c6ddff99 30%,#b4a2f099 70%,transparent); box-shadow:0 0 12px #8db8ff44; }
 [data-page-hidden="true"] *,[data-page-hidden="true"] *:before,[data-page-hidden="true"] *:after { animation-play-state:paused!important; }
@@ -299,7 +299,7 @@ a { text-decoration:none; }
 .decode-replay:hover svg { transform:rotate(-90deg); }
 .decode-replay:disabled { opacity:.4;cursor:default; }
 .replay-japanese { color:#b4a2f0; font-size:.65rem; padding-left:2px; letter-spacing:.15em; }
-.portrait-stamp { position:absolute; top:64px; left:26px; display:grid; place-items:center; width:34px; height:48px; padding:7px; border:1px solid #b4a2f066; color:#c7b8f4; background:#11132b66; font-family:'Yu Gothic','Hiragino Kaku Gothic ProN',sans-serif; font-size:14px; line-height:1.4; writing-mode:vertical-rl; letter-spacing:.2em; }
+.portrait-stamp { position:absolute; top:64px; left:26px; display:flex; flex-direction:column; align-items:center; justify-content:center; width:34px; height:48px; padding:7px; border:1px solid #b4a2f066; color:#c7b8f4; background:#11132b66; font-family:'Yu Gothic','Hiragino Kaku Gothic ProN',sans-serif; font-size:14px; line-height:1.15; writing-mode:horizontal-tb; letter-spacing:0; }
 @media (max-width:1100px) { .ambient-rail {display:none;} }
 @media (max-width:600px) { .ambient-reticle {width:360px;height:360px;right:-210px;top:28%;opacity:.25;}.ambient-trace-two {display:none;}.ambient-trace-one {right:-70px;top:12%;opacity:.35;}.portrait-stamp {top:60px;left:22px;}.hero-caption .caption-japanese {font-size:.7rem;}.decode-replay {margin-top:8px;} }
 @media (prefers-reduced-motion:reduce) { .decode-replay,.ambient-trace {display:none;} }
