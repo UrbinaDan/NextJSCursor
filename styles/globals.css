@@ -253,7 +253,7 @@ a { text-decoration:none; }
 .ambient-stars span { position:absolute; width:2px; height:2px; border-radius:50%; background:#c3d7ff; box-shadow:0 0 9px #8db8ff66; opacity:.3; animation:star-fade 7s ease-in-out infinite; animation-delay:var(--star-delay); }
 .ambient-stars span:nth-child(3n) { width:3px; height:3px; background:#c2b3ff; }
 .hero:before { background:radial-gradient(ellipse at 82% 38%,#365bce0d,transparent 55%); }
-.hero h1 em { display:inline-block; }
+.hero h1 em { display:inline-block; background:none; -webkit-text-fill-color:currentColor; }
 .hero h1 em .decode-visual { -webkit-text-fill-color:currentColor; color:#a6c7ff; }
 .hero h1 em .decode-sizer { background:linear-gradient(110deg,#99c8ff 10%,#b0adff 90%); background-clip:text; -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
 .decode-word { display:inline-block; position:relative; white-space:pre; }
